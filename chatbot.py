@@ -8,6 +8,25 @@ llm = ChatGoogleGenerativeAI(
     temperature=0.2
 )
 
+
+def _content_to_text(content):
+    if isinstance(content, str):
+        return content
+
+    if isinstance(content, list):
+        text_parts = []
+        for block in content:
+            if isinstance(block, str):
+                text_parts.append(block)
+            elif isinstance(block, dict) and isinstance(block.get("text"), str):
+                text_parts.append(block["text"])
+
+        if text_parts:
+            return "\n".join(text_parts)
+
+    raise TypeError("The AI response did not contain text content.")
+
+
 def ask_ai(patient_data, prediction, question):
 
     context, sources = retrieve_context(question)
@@ -41,4 +60,4 @@ Instructions:
 
     response = llm.invoke(prompt)
 
-    return response.content, sources
+    return _content_to_text(response.content), sources
